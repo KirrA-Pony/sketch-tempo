@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="mon">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" id="metaTheme" content="#0a1730">
+  <meta name="description" content="速写节拍：上传参考照片，设定固定时长或总时长均分，让倒计时带你一张张画下去。">
+  <title>速写节拍 · 计时速写练习</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%23ff6b45'/%3E%3Cpath d='M7 22.5 19.5 8.5l4 3.5L11 25.5l-5 1.2L7 22.5Z' fill='%23171410'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="themes.css">
+  <script>
+    // 首屏前恢复上次选择的画家主题，避免颜色闪烁
+    try {
+      var savedTheme = localStorage.getItem('sketch-tempo-theme');
+      if (savedTheme && ['vgh', 'mon', 'hks', 'mat', 'tur', 'kli', 'mond'].indexOf(savedTheme) !== -1) {
+        document.documentElement.dataset.theme = savedTheme;
+      }
+    } catch (err) {}
+  </script>
+</head>
+<body>
+  <div class="theme-art" aria-hidden="true"></div>
+
+  <div id="app" data-view="setup">
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="brand" aria-label="速写节拍 Sketch Tempo">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none">
+              <path d="M5.2 17.1 15.4 5.4l3.4 2.9L8.6 20l-4.1 1.1.7-4Z" fill="#171410"/>
+              <path d="m13.6 7.5 3.4 2.9" stroke="#ff6b45" stroke-width="1.5" stroke-linecap="round"/>
+              <path d="M4.6 21.4c5.8-1 10.6-3.8 15.2-9.2" stroke="#171410" stroke-width="1.8" stroke-linecap="round" opacity=".5"/>
+            </svg>
+          </span>
+          <span class="brand-copy">
+            <strong>速写节拍</strong>
+            <small>SKETCH TEMPO</small>
+          </span>
+        </div>
+
+
+        <div class="topbar-right">
+          <span class="privacy-tag">
+            <svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5 5 6.2v5.1c0 4.4 2.8 7.6 7 9.2 4.2-1.6 7-4.8 7-9.2V6.2L12 3.5Z"/><path d="m9.2 12 2 2 3.8-4"/></svg>
+            照片仅在本机处理
+          </span>
+          <div class="theme-switch" id="themeSwitch">
+            <button class="theme-btn" id="themeBtn" type="button" aria-haspopup="listbox" aria-expanded="false" aria-controls="themeMenu" aria-label="切换画家主题，当前：梵高 · 星夜" title="切换画家主题">
+              <span class="theme-swatch sw-vgh" id="themeBtnSwatch" aria-hidden="true"><i></i><i></i><i></i></span><span id="themeName">莫奈</span>
+            </button>
+            <div class="theme-menu" id="themeMenu" role="listbox" aria-label="画家主题" hidden>
+              <p class="theme-menu-title">画家主题 <span>PALETTE</span></p>
+              <button class="theme-option" type="button" role="option" data-theme="vgh" aria-selected="true" tabindex="0">
+                <span class="theme-swatch sw-vgh" aria-hidden="true"><i></i><i></i><i></i></span>
+                <span class="theme-option-copy"><b>梵高 · 星夜</b><small>后印象派 · 夜蓝与铬黄</small></span>
+                <svg class="icon theme-check" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 6.5"/></svg>
+              </button>
+              <button class="theme-option" type="button" role="option" data-theme="mon" aria-selected="false" tabindex="-1">
+                <span class="theme-swatch sw-mon" aria-hidden="true"><i></i><i></i><i></i></span>
+                <span class="theme-option-copy"><b>莫奈 · 睡莲</b><small>印象派 · 池水青与睡莲粉</small></span>
+                <svg class="icon theme-check" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 6.5"/></svg>
+              </button>
+              <button class="theme-option" type="button" role="option" data-theme="hks" aria-selected="false" tabindex="-1">
+                <span class="theme-swatch sw-hks" aria-hidden="true"><i></i><i></i><i></i></span>
+                <span class="theme-option-copy"><b>北斋 · 神奈川冲浪里</b><small>浮世绘 · 和纸与普鲁士蓝</small></span>
+                <svg class="icon theme-check" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 6.5"/></svg>
+              </button>
+              <button class="theme-option" type="button" role="option" data-theme="mat" aria-selected="false" tabindex="-1">
+                <span class="theme-swatch sw-mat" aria-hidden="true"><i></i><i></i><i></i></span>
+                <span class="theme-option-copy"><b>马蒂斯 · 开着的窗</b><small>野兽派 · 珊瑚红与湖蓝</small></span>
+                <svg class="icon theme-check" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 6.5"/></svg>
+              </button>
+              <button class="theme-option" type="button" role="option" data-theme="tur" aria-selected="false" tabindex="-1">
+                <span class="theme-swatch sw-tur" aria-hidden="true"><i></i><i></i><i></i></span>
+                <span class="theme-option-copy"><b>透纳 · 雨、蒸汽和速度</b><small>浪漫主义</small></span>
+              </button>
+              <button class="theme-option" type="button" role="option" data-theme="kli" aria-selected="false" tabindex="-1">
+                <span class="theme-swatch sw-kli" aria-hidden="true"><i></i><i></i><i></i></span>
+                <span class="theme-option-copy"><b>克里姆特 · 吻</b><small>维也纳分离派</small></span>
+              </button>
+              <button class="theme-option" type="button" role="option" data-theme="mond" aria-selected="false" tabindex="-1">
+                <span class="theme-swatch sw-mond" aria-hidden="true"><i></i><i></i><i></i></span>
+                <span class="theme-option-copy"><b>蒙德里安 · 红黄蓝构成</b><small>风格派</small></span>
+              </button>
+            </div>
+          </div>
+          <button class="sound-toggle" id="soundToggle" type="button" role="switch" aria-checked="true" aria-label="提示音" title="开启或关闭提示音">
+            <span class="sound-icon" aria-hidden="true">
+              <svg class="icon sound-on-icon" viewBox="0 0 24 24"><path d="M4 9.4v5.2h3.5l4.5 3.9V5.5L7.5 9.4H4Z"/><path class="sound-wave" d="M15.4 9a4.3 4.3 0 0 1 0 6"/><path class="sound-wave" d="M18.1 6.4a8.2 8.2 0 0 1 0 11.2"/></svg>
+              <svg class="icon sound-off-icon" viewBox="0 0 24 24"><path d="M4 9.4v5.2h3.5l4.5 3.9V5.5L7.5 9.4H4Z"/><path d="m15.5 9.5 5 5M20.5 9.5l-5 5"/></svg>
+            </span>
+            <span class="sound-label">提示音</span>
+            <span class="switch-track" aria-hidden="true"><span class="switch-thumb"></span></span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="page">
+      <!-- ============ 设置页 ============ -->
+      <section id="setupView" class="view setup-view" aria-label="速写练习设置">
+        <div class="hero">
+          <div class="hero-copy">
+            <p class="eyebrow"><span class="eyebrow-line"></span><span id="themeWork"></span></p>
+            <h1><span class="quote-cn" id="quoteCn"></span></h1>
+            <p class="quote-original" id="quoteOriginal"></p>
+          </div>
+        </div>
+        <div class="setup-grid">
+          <!-- 参考照片 -->
+          <section class="panel library-panel" aria-labelledby="libraryTitle">
+            <div class="panel-head">
+              <div class="panel-title-wrap">
+                <span class="step-number" aria-hidden="true">01</span>
+                <div>
+                  <h2 id="libraryTitle">参考照片</h2>
+                  <p class="panel-sub" id="librarySub">按顺序出场，可调整顺序</p>
+                </div>
+              </div>
+              <div class="panel-head-actions">
+                <button class="text-btn danger-text" id="clearImagesBtn" type="button" hidden>清空</button>
+                <button class="soft-btn" id="addImagesBtn" type="button">
+                  <svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+                  添加照片
+                </button>
+                <input type="file" id="fileInput" accept="image/*" multiple hidden>
+              </div>
+            </div>
+
+            <div id="emptyState" class="dropzone">
+              <label class="drop-art" for="fileInput" aria-label="选择参考照片">
+                <img class="study-left" src="prototypes/gallery/hands.jpg" alt="" draggable="false">
+                <img class="study-right" src="prototypes/gallery/horses.jpg" alt="" draggable="false">
+                <img class="study-main" src="prototypes/gallery/leda.jpg" alt="" draggable="false">
+                <span class="sketch-pencil" aria-hidden="true"></span>
+              </label>
+              <h3><span class="desktop-upload">把参考照片拖到这里</span><span class="mobile-upload">轻点速写纸，添加照片</span></h3>
+              <p><span class="desktop-upload">或 </span><button class="inline-link" id="emptyChooseBtn" type="button">选择照片</button>，支持一次添加多张</p>
+              <span class="drop-meta">JPG · PNG · WebP · GIF</span>
+            </div>
+
+            <div id="imageListWrap" class="image-list-wrap" hidden>
+              <div class="list-hint">
+                <span>作画顺序</span>
+                <span class="hint-right">
+                  <svg class="icon icon-xs" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h.01M8 12h.01M8 18h.01M16 6h.01M16 12h.01M16 18h.01" stroke-width="2.6"/></svg>
+                  拖动左侧手柄，或用箭头调整顺序
+                </span>
+              </div>
+              <ul id="imageList" class="image-list" aria-label="参考照片顺序"></ul>
+              <button class="add-more-row" id="addMoreBtn" type="button">
+                <span class="plus-bubble" aria-hidden="true">＋</span>
+                <span>继续添加照片</span>
+                <em>也可以直接把照片拖进页面</em>
+              </button>
+            </div>
+          </section>
+
+          <!-- 计时方案 -->
+          <section class="panel plan-panel" aria-labelledby="planTitle">
+            <div class="panel-head">
+              <div class="panel-title-wrap">
+                <span class="step-number" aria-hidden="true">02</span>
+                <div>
+                  <h2 id="planTitle">计时方案</h2>
+                  <p class="panel-sub">选一种节奏，剩下交给计时器</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="mode-switch" role="radiogroup" aria-label="计时模式">
+              <button class="mode-card is-active" id="modeFixed" type="button" role="radio" aria-checked="true" data-mode="fixed">
+                <span class="mode-icon" aria-hidden="true">
+                  <svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4.3l2.8 1.8M9.5 2.8h5"/></svg>
+                </span>
+                <span class="mode-text"><b>固定每张</b><small>每张用时相同</small></span>
+                <span class="mode-check" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m6 12.5 4 4 8-9"/></svg></span>
+              </button>
+              <button class="mode-card" id="modeTotal" type="button" role="radio" aria-checked="false" data-mode="total">
+                <span class="mode-icon" aria-hidden="true">
+                  <svg class="icon" viewBox="0 0 24 24"><rect x="8" y="3.5" width="12" height="12" rx="3"/><path d="M4 8.5V16a4.5 4.5 0 0 0 4.5 4.5H16"/></svg>
+                </span>
+                <span class="mode-text"><b>总量均分</b><small>设定张数与总时长</small></span>
+                <span class="mode-check" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m6 12.5 4 4 8-9"/></svg></span>
+              </button>
+            </div>
+
+            <div class="plan-body">
+              <!-- 固定每张 -->
+              <div id="fixedFields" class="plan-fields">
+                <div class="field-head">
+                  <label for="fixedMin">每张用时</label>
+                  <span class="field-note">一张画完，自动换下一张</span>
+                </div>
+                <div class="time-input-row">
+                  <div class="time-input">
+                    <input id="fixedMin" type="number" inputmode="numeric" min="0" max="599" step="1" value="2" aria-label="每张用时分钟数">
+                    <span>分</span>
+                  </div>
+                  <div class="time-input">
+                    <input id="fixedSec" type="number" inputmode="numeric" min="0" max="59" step="1" value="0" aria-label="每张用时秒数">
+                    <span>秒</span>
+                  </div>
+                </div>
+                <div class="chip-row" id="fixedPresets" role="group" aria-label="常用每张时长">
+                  <button class="chip" type="button" data-sec="30">30 秒</button>
+                  <button class="chip" type="button" data-sec="60">1 分钟</button>
+                  <button class="chip" type="button" data-sec="120">2 分钟</button>
+                  <button class="chip" type="button" data-sec="300">5 分钟</button>
+                  <button class="chip" type="button" data-sec="600">10 分钟</button>
+                  <button class="chip" type="button" data-sec="900">15 分钟</button>
+                </div>
+              </div>
+
+              <!-- 总量均分 -->
+              <div id="totalFields" class="plan-fields" hidden>
+                <div class="total-row">
+                  <div class="field-group">
+                    <div class="field-head"><label for="sketchCount">速写张数</label></div>
+                    <div class="stepper">
+                      <button type="button" id="countMinus" aria-label="减少速写张数">−</button>
+                      <input id="sketchCount" type="number" inputmode="numeric" min="1" max="200" step="1" value="6" aria-label="速写张数">
+                      <button type="button" id="countPlus" aria-label="增加速写张数">＋</button>
+                      <span class="unit">张</span>
+                    </div>
+                  </div>
+                  <div class="field-group">
+                    <div class="field-head"><label for="totalMin">总时长</label></div>
+                    <div class="time-input-row is-compact">
+                      <div class="time-input">
+                        <input id="totalMin" type="number" inputmode="numeric" min="0" max="1440" step="1" value="30" aria-label="总时长分钟数">
+                        <span>分</span>
+                      </div>
+                      <div class="time-input">
+                        <input id="totalSec" type="number" inputmode="numeric" min="0" max="59" step="1" value="0" aria-label="总时长秒数">
+                        <span>秒</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <div class="chip-row" id="totalPresets" role="group" aria-label="常用总时长">
+                  <button class="chip" type="button" data-sec="900">15 分钟</button>
+                  <button class="chip" type="button" data-sec="1800">30 分钟</button>
+                  <button class="chip" type="button" data-sec="2700">45 分钟</button>
+                  <button class="chip" type="button" data-sec="3600">60 分钟</button>
+                </div>
+
+                <div class="split-result" id="splitResult">
+                  <div class="split-icon" aria-hidden="true">÷</div>
+                  <div class="split-copy">
+                    <span id="splitLabel">系统均分 · 每张约</span>
+                    <strong id="splitPerSketch">05:00</strong>
+                    <small id="splitFormula">30:00 ÷ 6 张</small>
+                  </div>
+                  <div class="split-total">
+                    <span>总时长</span>
+                    <b id="splitTotal">30:00</b>
+                  </div>
+                </div>
+                <p class="fit-note" id="fitNote" hidden></p>
+              </div>
+
+              <div class="divider" aria-hidden="true"></div>
+
+              <div class="reminder-block">
+                <div class="reminder-top">
+                  <div class="reminder-copy">
+                    <label for="reminderSec" class="reminder-title">
+                      <svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 9.5a6 6 0 0 0-12 0c0 5.2-2.2 5.6-2.2 6.8h16.4c0-1.2-2.2-1.6-2.2-6.8Z"/><path d="M10 19.2a2.2 2.2 0 0 0 4 0"/></svg>
+                      结束前提醒
+                    </label>
+                    <p class="field-note">开始前和每张最后 3 秒逐秒提示，提前提醒与倒计时重合时只响一次。</p>
+                  </div>
+                  <div class="reminder-controls">
+                    <span class="rem-prefix">剩余</span>
+                    <div class="time-input is-tiny">
+                      <input id="reminderSec" type="number" inputmode="numeric" min="1" max="600" step="1" value="10" aria-label="提前提醒秒数">
+                      <span>秒</span>
+                    </div>
+                    <button class="preview-btn" id="previewSoundBtn" type="button" title="试听提示音">
+                      <svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.4v5.2h3.5l4.5 3.9V5.5L7.5 9.4H4Z"/><path d="M15.4 9a4.3 4.3 0 0 1 0 6"/><path d="M18.1 6.4a8.2 8.2 0 0 1 0 11.2"/></svg>
+                      试听
+                    </button>
+                  </div>
+                </div>
+                <div class="chip-row is-compact" id="reminderPresets" role="group" aria-label="常用提醒提前量">
+                  <button class="chip" type="button" data-sec="30">30 秒</button>
+                  <button class="chip" type="button" data-sec="15">15 秒</button>
+                  <button class="chip" type="button" data-sec="10">10 秒</button>
+                  <button class="chip" type="button" data-sec="5">5 秒</button>
+                </div>
+                <p class="field-error" id="reminderError" role="alert" hidden></p>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <div class="start-bar" id="startBar">
+          <div class="start-summary" aria-live="polite">
+            <span class="summary-label">本次练习</span>
+            <div class="summary-main" id="summaryMain">添加照片后即可开始</div>
+            <div class="summary-sub" id="summarySub">照片只在本机浏览器中处理，不会上传</div>
+          </div>
+          <button class="primary-btn start-btn" id="startBtn" type="button" disabled>
+            <span>开始练习</span>
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+          </button>
+        </div>
+        <p class="shortcut-hint">练习中：<kbd>空格</kbd> 暂停 / 继续 · <kbd>Esc</kbd> 结束练习</p>
+      </section>
+
+      <!-- ============ 练习页 ============ -->
+      <section id="sessionView" class="view session-view" aria-label="速写计时" hidden>
+        <div class="stage-card">
+          <div class="stage-canvas">
+            <div class="stage-backdrop" aria-hidden="true"></div>
+            <div class="image-wrap">
+              <img id="sessionImage" class="session-image" alt="" draggable="false">
+            </div>
+            <div class="stage-badge stage-badge-left">
+              <span class="live-dot" aria-hidden="true"></span>
+              <b id="stageIndex">第 1 张</b>
+              <span id="stageTotal">/ 共 6 张</span>
+            </div>
+            <div class="stage-badge stage-badge-right" id="stagePhotoTag">参考图 01</div>
+            <div class="count-in" id="countIn" hidden>
+              <span>准备落笔</span>
+              <strong id="countInNumber"></strong>
+            </div>
+            <div class="paused-veil" id="pausedVeil" hidden>
+              <div class="paused-pill">
+                <svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="5" width="4" height="14" rx="1.2" fill="currentColor" stroke="none"/><rect x="13.5" y="5" width="4" height="14" rx="1.2" fill="currentColor" stroke="none"/></svg>
+                已暂停 · 参考图保持显示
+              </div>
+            </div>
+            <div class="next-peek" id="nextPeek"></div>
+          </div>
+          <div class="filmstrip-wrap">
+            <div class="filmstrip-head">
+              <span>参考序列</span>
+              <span id="filmstripProgress">1 / 6</span>
+            </div>
+            <div class="filmstrip" id="filmstrip" role="list" aria-label="参考图序列"></div>
+          </div>
+        </div>
+
+        <aside class="timer-card" id="timerCard" aria-label="计时面板">
+          <div class="timer-top">
+            <span class="status-pill" id="statusPill"><i aria-hidden="true"></i><span id="statusText">进行中</span></span>
+            <span class="plan-tag" id="sessionPlanTag">固定每张 · 02:00</span>
+          </div>
+
+          <div class="timer-heading">
+            <div>
+              <span class="timer-kicker">CURRENT SKETCH</span>
+              <h2 id="currentTitle">第 1 张速写</h2>
+            </div>
+            <div class="reminder-badge" id="reminderBadge">
+              <svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 9.5a6 6 0 0 0-12 0c0 5.2-2.2 5.6-2.2 6.8h16.4c0-1.2-2.2-1.6-2.2-6.8Z"/><path d="M10 19.2a2.2 2.2 0 0 0 4 0"/></svg>
+              <span id="reminderBadgeText">剩 10 秒提醒</span>
+            </div>
+          </div>
+
+          <div class="timer-dial" id="timerDial">
+            <svg viewBox="0 0 300 300" aria-hidden="true">
+              <g id="dialTicks"></g>
+              <circle class="dial-track" cx="150" cy="150" r="124"></circle>
+              <circle class="dial-progress" id="dialProgress" cx="150" cy="150" r="124" transform="rotate(-90 150 150)"></circle>
+            </svg>
+            <div class="dial-center">
+              <span class="dial-label" id="dialLabel">本张剩余</span>
+              <div class="dial-time" id="dialTime">02:00</div>
+              <span class="dial-sub" id="dialSub">本张 02:00 · 共 6 张</span>
+            </div>
+          </div>
+
+          <div class="timer-controls">
+            <button class="primary-btn pause-btn" id="pauseBtn" type="button">
+              <svg class="icon pause-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="5" width="4" height="14" rx="1.2" fill="currentColor" stroke="none"/><rect x="13.5" y="5" width="4" height="14" rx="1.2" fill="currentColor" stroke="none"/></svg>
+              <svg class="icon play-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5-11-6.5Z" fill="currentColor" stroke="none"/></svg>
+              <span id="pauseBtnText">暂停</span>
+            </button>
+            <button class="ghost-btn exit-btn" id="exitBtn" type="button">
+              <svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2.2"/></svg>
+              结束练习
+            </button>
+          </div>
+
+          <div class="overall">
+            <div class="overall-head">
+              <div class="overall-title">
+                <span class="overall-label">整体进度</span>
+                <strong id="overallPercent">0%</strong>
+              </div>
+              <div class="overall-meta">
+                <span id="overallFraction">第 1 / 6 张</span>
+                <span id="overallTime">已用 00:00 / 总计 12:00</span>
+              </div>
+            </div>
+            <div class="segment-bar" id="segmentBar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="整体进度"></div>
+          </div>
+        </aside>
+      </section>
+
+      <!-- ============ 完成页 ============ -->
+      <section id="completeView" class="view complete-view" aria-labelledby="completeTitle" hidden>
+        <div class="complete-card">
+          <div class="complete-deco complete-deco-a" aria-hidden="true"></div>
+          <div class="complete-deco complete-deco-b" aria-hidden="true"></div>
+          <div class="complete-topline">
+            <span>速写节拍 <i>/</i> 练习回执</span>
+            <span id="completeDate">2026.12.26</span>
+          </div>
+
+          <div class="complete-main">
+            <div class="complete-check" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><path d="m5 12.6 4.5 4.6L19 7.2"/></svg>
+            </div>
+            <p class="complete-eyebrow">SESSION COMPLETE</p>
+            <h1 id="completeTitle">练习完成，收笔。</h1>
+            <p class="complete-lead" id="completeLead">6 张速写全部完成，时间刚好用完。</p>
+
+            <div class="complete-stats" id="completeStats"></div>
+
+            <div class="complete-sequence">
+              <div class="complete-seq-head">
+                <span>完成的参考序列</span>
+                <span id="completeSeqMeta"></span>
+              </div>
+              <div class="complete-thumbs" id="completeThumbs" role="list" aria-label="完成的参考图序列"></div>
+            </div>
+
+            <div class="complete-actions">
+              <button class="primary-btn" id="againBtn" type="button">
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3L4.5 8.8"/><path d="M4.5 4.5v4.3h4.3"/></svg>
+                再来一轮
+              </button>
+              <button class="ghost-btn btn-on-paper" id="backToSetupBtn" type="button">返回调整设置</button>
+            </div>
+            <p class="complete-note">按 <kbd>Enter</kbd> 再来一轮</p>
+          </div>
+
+          <div class="complete-stamp" aria-hidden="true">
+            <span>收笔</span>
+            <small>KEEP SKETCHING</small>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- 拖入文件遮罩 -->
+  <div id="fileDropOverlay" class="file-drop-overlay" aria-hidden="true">
+    <div class="file-drop-inner">
+      <div class="drop-art drop-art-small">
+        <svg viewBox="0 0 200 140" fill="none">
+          <g transform="rotate(5 120 62)">
+            <rect x="72" y="22" width="98" height="78" rx="11" fill="var(--art-paper)"/>
+            <circle cx="144" cy="45" r="9" fill="var(--accent)"/>
+            <path d="M80 83 96 62l14 15 11-9 18 15" stroke="var(--art-ink)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+          </g>
+          <g transform="rotate(8 154 100)"><circle cx="154" cy="100" r="20" fill="var(--accent)"/><path d="M154 92v16M146 100h16" stroke="var(--accent-ink)" stroke-width="2.4" stroke-linecap="round"/></g>
+        </svg>
+      </div>
+      <b>松开鼠标，添加参考照片</b>
+      <span>会按文件名顺序排好队，之后还能拖动调整</span>
+    </div>
+  </div>
+
+  <!-- 退出确认 -->
+  <div id="modal" class="modal" hidden>
+    <div class="modal-scrim" data-close-modal></div>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modalTitle" aria-describedby="modalDesc" tabindex="-1">
+      <div class="modal-icon" aria-hidden="true">
+        <svg class="icon" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2.2"/></svg>
+      </div>
+      <h2 id="modalTitle">结束这次练习？</h2>
+      <p id="modalDesc">计时会立即停止，本次进度不会保留；参考照片和计时设置都会留在原处。</p>
+      <div class="modal-actions">
+        <button class="ghost-btn btn-on-paper" id="modalCancel" type="button">继续练习</button>
+        <button class="danger-btn" id="modalConfirm" type="button">结束并返回</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <div id="liveRegion" class="sr-only" aria-live="polite" aria-atomic="true"></div>
+
+  <noscript>
+    <div class="noscript">「速写节拍」需要启用 JavaScript 才能运行，请在浏览器设置中允许 JavaScript 后刷新页面。</div>
+  </noscript>
+
+  <script src="app.js"></script>
+</body>
+</html>
